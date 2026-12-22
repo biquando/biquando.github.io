@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quan Do</title>
+  <meta name="description" content="Researching quantum software stacks and quantum programming languages.">
+  <link rel="preload" href="res/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: Geist;
+      src: url(res/geist-latin.woff2) format("woff2");
+      font-weight: 400 500;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fff, #101010);
+      --ink: light-dark(#141414, #ededed);
+      --dim: light-dark(#6b6b6b, #9a9a9a);
+      --line: light-dark(#e8e8e8, #272727);
+      --hover: light-dark(#f5f5f5, #1a1a1a);
+    }
+
+    /* Base */
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.55 Geist, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: clamp(40px, 10vh, 104px) 24px 72px;
+    }
+
+    h1,
+    h2 {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    h2 {
+      padding-top: 11px;
+    }
+
+    a {
+      color: inherit;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      text-decoration-color: var(--dim);
+    }
+
+    a:hover {
+      text-decoration-color: currentColor;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 24px;
+      margin-bottom: 56px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    nav a {
+      display: grid;
+      place-items: center;
+      min-width: 32px;
+      height: 32px;
+      margin: -4px 0;
+    }
+
+    nav a:last-child {
+      margin-right: -6px;
+    }
+
+    nav svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    nav .icon {
+      color: var(--dim);
+      transition: color .15s;
+    }
+
+    nav .icon:hover {
+      color: var(--ink);
+    }
+
+    .intro {
+      font-size: 22px;
+      line-height: 1.42;
+      letter-spacing: -.012em;
+      max-width: 27em;
+      margin: 0 0 64px;
+      text-wrap: pretty;
+    }
+
+    /* Sections and rows */
+    section {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      margin-bottom: 44px;
+    }
+
+    details,
+    .row {
+      border-bottom: 1px solid var(--line);
+    }
+
+    summary,
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 14px;
+      gap: 16px;
+      padding: 11px 0;
+      align-items: baseline;
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      transition: background .15s, box-shadow .15s;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary:hover {
+      background: var(--hover);
+      box-shadow: -10px 0 var(--hover), 10px 0 var(--hover);
+    }
+
+    summary::after {
+      grid-column: 3;
+      grid-row: 1;
+      content: "+";
+      color: var(--dim);
+      text-align: right;
+    }
+
+    details[open] summary::after {
+      content: "–";
+    }
+
+    .sub,
+    time {
+      color: var(--dim);
+    }
+
+    .sub {
+      display: block;
+    }
+
+    time {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    details p {
+      margin: 0;
+      padding: 0 0 12px;
+      max-width: 34em;
+      color: var(--dim);
+      text-wrap: pretty;
+    }
+
+    details p a {
+      color: var(--ink);
+    }
+
+    details p:has(.gh) {
+      display: flex;
+    }
+
+    .gh {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin: 4px 7px 0 0;
+      fill: currentColor;
+    }
+
+    /* Technical skills */
+    .skills p {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      margin: 0;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--dim);
+    }
+
+    .skills b {
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    /* Small screens */
+    @media (max-width: 620px) {
+      header {
+        margin-bottom: 40px;
+      }
+
+      .intro {
+        font-size: 19px;
+        margin-bottom: 48px;
+      }
+
+      section {
+        display: block;
+        margin-bottom: 36px;
+      }
+
+      h2 {
+        padding: 0 0 4px;
+      }
+
+      time {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: -14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Quan Do</h1>
+      <nav>
+        <a class="icon" href="mailto:biquando@gmail.com" aria-label="biquando@gmail.com" title="biquando@gmail.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 4h20a1 1 0 0 1 1 1v.9l-11 6.9L1 5.9V5a1 1 0 0 1 1-1zM1 8.1l11 6.9 11-6.9V19a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/>
+          </svg>
+        </a>
+        <a class="icon" href="https://linkedin.com/in/quan-luu-do" aria-label="linkedin.com/in/quan-luu-do" title="linkedin.com/in/quan-luu-do">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+        </a>
+        <a class="icon" href="https://github.com/biquando" aria-label="github.com/biquando" title="github.com/biquando">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="github" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+          </svg>
+        </a>
+        <a href="res/Do_Quan_CV.pdf">CV</a>
+      </nav>
+    </header>
+    <main>
+      <p class="intro">
+        CS PhD @ UCLA<br><br>
+        Researching quantum software stacks and quantum programming languages.
+      </p>
+
+      <section>
+        <h2>Publications</h2>
+        <div>
+          <details open>
+            <summary><span>A Survey of Quantum Programming Languages <span class="sub">ACM Computing Surveys (in review)</span></span></summary>
+            <p>A survey of high-level, general-purpose, executable quantum programming languages. We define a classification framework based on programming model, expressiveness, and safety. We provide a testing framework, implementing two Hamiltonian-simulation algorithms and Shor’s algorithm in each language.</p>
+            <p><a href="https://arxiv.org/abs/2606.26254">arxiv.org/abs/2606.26254</a></p>
+          </details>
+        </div>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        <div>
+          <details>
+            <summary><span>Graduate Student Researcher <span class="sub">University of California, Los Angeles</span></span><time>Jan 2026 – Present</time></summary>
+            <p>Researching quantum software stacks and quantum programming languages.</p>
+          </details>
+          <details>
+            <summary><span>Teaching Assistant <span class="sub">University of California, Los Angeles</span></span><time>Sep 2024 – Present</time></summary>
+            <p>Taught upper-division computer science courses: Introductory Digital Design Laboratory (CS M152A) and Theory of Computing (CS 181).</p>
+          </details>
+          <details>
+            <summary><span>Undergraduate Research Assistant <span class="sub">Concurrent Systems Laboratory @ UCLA</span></span><time>Jun 2023 – Jan 2024</time></summary>
+            <p>Profiled the P4 behavioral model and developed methods of compiling P4 code directly into C++/x86 assembly.</p>
+          </details>
+          <details>
+            <summary><span>Software Engineering Intern <span class="sub">Microchip Technology Inc.</span></span><time>July 2021 – September 2021</time></summary>
+            <p>Developed a framework for quantizing, optimizing, and testing machine learning models to effectively run on custom analog hardware.</p>
+          </details>
+        </div>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div>
+          <div class="row"><span>PhD, Computer Science - advised by <a href="https://web.cs.ucla.edu/~palsberg/">Prof. Jens Palsberg</a> <span class="sub">University of California, Los Angeles</span></span><time>Jan 2026 – Present</time></div>
+          <div class="row"><span>M.S., Computer Science <span class="sub">University of California, Los Angeles</span></span><time>Sep 2024 – Dec 2025</time></div>
+          <div class="row"><span>B.S., Computer Science - math minor <span class="sub">University of California, Los Angeles</span></span><time>Sep 2020 – Jun 2024</time></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Projects</h2>
+        <div>
+          <details>
+            <summary><span>jasp-to-qir <span class="sub">Compiles Qrisp programs to QIR via MLIR</span></span></summary>
+            <p>MLIR lowering pipeline from the Qrisp quantum programming language to the quantum intermediate representation (QIR). Targeted towards Quantinuum quantum hardware backends.</p>
+            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/jasp-to-qir">github.com/biquando/jasp-to-qir</a></p>
+          </details>
+          <details>
+            <summary><span>Quantum Circuit Simulation on Trainium <span class="sub">Statevector simulator for AWS Trainium</span></span></summary>
+            <p>Quantum circuit statevector simulator developed for AWS Trainium hardware, including an all-Trainium version and hybrid Trainium/CPU version.</p>
+            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/trainium-quantum-sim">github.com/biquando/trainium-quantum-sim</a></p>
+          </details>
+          <details>
+            <summary><span>2D Fermi-Hubbard Model Simulation <span class="sub">Lattice simulation in PennyLane</span></span></summary>
+            <p>Quantum simulation of Fermi-Hubbard dynamics on a 2D lattice. Implemented with PennyLane and Quimb using both exact statevector and tensor network simulation.</p>
+            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/2d-hubbard-simulation">github.com/biquando/2d-hubbard-simulation</a></p>
+          </details>
+          <details>
+            <summary><span>qcc <span class="sub">C compiler for arm64, written in C++</span></span></summary>
+            <p>C compiler targeting arm64. Written in C++ using lex/yacc.</p>
+            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/qcc">github.com/biquando/qcc</a></p>
+          </details>
+        </div>
+      </section>
+
+      <section>
+        <h2>Awards</h2>
+        <div>
+          <details>
+            <summary><span>AWS Trainium Fellowship <span class="sub">Amazon Web Services</span></span><time>Fall 2025, Winter 2026</time></summary>
+            <p>Awarded for work in quantum circuit simulation using AWS Trainium hardware. Part of the AWS Build on Trainium research program.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- <section> -->
+      <!--   <h2>Service</h2> -->
+      <!--   <div> -->
+      <!--     <div class="row"><span>Reviewer <span class="sub">IEEE Transactions on Computers</span></span><time>Sep 2026</time></div> -->
+      <!--   </div> -->
+      <!-- </section> -->
+      <!---->
+      <!-- <section class="skills"> -->
+      <!--   <h2>Technical Skills</h2> -->
+      <!--   <div> -->
+      <!--     <p><b>Languages:</b> <span>Python, C, C++, Rust, Java, Javascript, Verilog, Swift</span></p> -->
+      <!--     <p><b>Tools:</b> <span>Git, Linux, LaTeX, Docker, Claude Code, Codex</span></p> -->
+      <!--     <p><b>Fields:</b> <span>Quantum programming, Compilers, Programming languages, Computer architecture, Mathematics</span></p> -->
+      <!--   </div> -->
+      <!-- </section> -->
+    </main>
+  </div>
+</body>
+</html>
