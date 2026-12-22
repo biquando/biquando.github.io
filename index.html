@@ -153,9 +153,12 @@
       display: none;
     }
 
-    summary:hover {
-      background: var(--hover);
-      box-shadow: -10px 0 var(--hover), 10px 0 var(--hover);
+    /* Touchscreens would keep the highlight after a tap */
+    @media (hover: hover) {
+      summary:hover {
+        background: var(--hover);
+        box-shadow: -10px 0 var(--hover), 10px 0 var(--hover);
+      }
     }
 
     summary::after {
