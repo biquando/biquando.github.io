@@ -227,7 +227,7 @@
 
     @media (prefers-reduced-motion: no-preference) {
       details::details-content {
-        transition: grid-template-rows .22s ease, content-visibility .22s allow-discrete;
+        transition: grid-template-rows .35s ease, content-visibility .35s allow-discrete;
       }
     }
 
@@ -433,11 +433,11 @@
   </div>
   <script>
     // Opening a section closes the one above it, which can pull the clicked title
-    // off the top of a small screen. Keep it in view until the .22s animation is over.
+    // off the top of a small screen. Keep it in view until the .35s animation is over.
     document.querySelectorAll('.sec > summary').forEach((title) => title.addEventListener('click', () => {
       let end;
       const follow = (now) => {
-        end ??= now + 300;
+        end ??= now + 430;
         title.scrollIntoView({ block: 'nearest' });
         if (now < end) requestAnimationFrame(follow);
       };
