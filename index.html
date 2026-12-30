@@ -212,25 +212,22 @@
       }
     }
 
-    /* Keep content margins inside the animated height, or they pop in at the end */
+    /* Slide open by growing a grid row from 0fr to 1fr, since Safari can't animate to
+       height: auto. Each summary must be followed by exactly one element. */
     details::details-content {
-      display: flow-root;
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      align-items: start;
+      overflow-y: clip;
     }
 
-    /* Smooth opening where the browser supports it, instant elsewhere */
+    details[open]::details-content {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
     @media (prefers-reduced-motion: no-preference) {
-      :root {
-        interpolate-size: allow-keywords;
-      }
-
       details::details-content {
-        height: 0;
-        overflow-y: clip;
-        transition: height .22s ease, content-visibility .22s allow-discrete;
-      }
-
-      details[open]::details-content {
-        height: auto;
+        transition: grid-template-rows .22s ease, content-visibility .22s allow-discrete;
       }
     }
 
@@ -306,7 +303,7 @@
     @media print {
       details::details-content {
         content-visibility: visible;
-        height: auto;
+        grid-template-rows: auto;
       }
 
       summary::before,
@@ -350,8 +347,10 @@
         <div class="entries">
           <details>
             <summary><span>A Survey of Quantum Programming Languages <span class="sub">ACM Computing Surveys (in review)</span></span></summary>
-            <p>A survey of high-level, general-purpose, executable quantum programming languages. We define a classification framework based on programming model, expressiveness, and safety. We provide a testing framework, implementing two Hamiltonian-simulation algorithms and Shor’s algorithm in each language.</p>
-            <p><a href="https://arxiv.org/abs/2606.26254">arxiv.org/abs/2606.26254</a></p>
+            <div>
+              <p>A survey of high-level, general-purpose, executable quantum programming languages. We define a classification framework based on programming model, expressiveness, and safety. We provide a testing framework, implementing two Hamiltonian-simulation algorithms and Shor’s algorithm in each language.</p>
+              <p><a href="https://arxiv.org/abs/2606.26254">arxiv.org/abs/2606.26254</a></p>
+            </div>
           </details>
         </div>
       </details>
@@ -392,23 +391,31 @@
         <div class="entries">
           <details>
             <summary><span>jasp-to-qir <span class="sub">Compiles Qrisp programs to QIR via MLIR</span></span></summary>
-            <p>MLIR lowering pipeline from the Qrisp quantum programming language to the quantum intermediate representation (QIR). Targeted towards Quantinuum quantum hardware backends.</p>
-            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/jasp-to-qir">github.com/biquando/jasp-to-qir</a></p>
+            <div>
+              <p>MLIR lowering pipeline from the Qrisp quantum programming language to the quantum intermediate representation (QIR). Targeted towards Quantinuum quantum hardware backends.</p>
+              <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/jasp-to-qir">github.com/biquando/jasp-to-qir</a></p>
+            </div>
           </details>
           <details>
             <summary><span>Quantum Circuit Simulation on Trainium <span class="sub">Statevector simulator for AWS Trainium</span></span></summary>
-            <p>Quantum circuit statevector simulator developed for AWS Trainium hardware, including an all-Trainium version and hybrid Trainium/CPU version.</p>
-            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/trainium-quantum-sim">github.com/biquando/trainium-quantum-sim</a></p>
+            <div>
+              <p>Quantum circuit statevector simulator developed for AWS Trainium hardware, including an all-Trainium version and hybrid Trainium/CPU version.</p>
+              <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/trainium-quantum-sim">github.com/biquando/trainium-quantum-sim</a></p>
+            </div>
           </details>
           <details>
             <summary><span>2D Fermi-Hubbard Model Simulation <span class="sub">Lattice simulation in PennyLane</span></span></summary>
-            <p>Quantum simulation of Fermi-Hubbard dynamics on a 2D lattice. Implemented with PennyLane and Quimb using both exact statevector and tensor network simulation.</p>
-            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/2d-hubbard-simulation">github.com/biquando/2d-hubbard-simulation</a></p>
+            <div>
+              <p>Quantum simulation of Fermi-Hubbard dynamics on a 2D lattice. Implemented with PennyLane and Quimb using both exact statevector and tensor network simulation.</p>
+              <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/2d-hubbard-simulation">github.com/biquando/2d-hubbard-simulation</a></p>
+            </div>
           </details>
           <details>
             <summary><span>qcc <span class="sub">C compiler for arm64, written in C++</span></span></summary>
-            <p>C compiler targeting arm64. Written in C++ using lex/yacc.</p>
-            <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/qcc">github.com/biquando/qcc</a></p>
+            <div>
+              <p>C compiler targeting arm64. Written in C++ using lex/yacc.</p>
+              <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/qcc">github.com/biquando/qcc</a></p>
+            </div>
           </details>
         </div>
       </details>
