@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quan Do</title>
   <meta name="description" content="Researching quantum software stacks and quantum programming languages.">
+  <base target="_blank">
   <link rel="preload" href="res/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     @font-face {
@@ -29,6 +30,11 @@
       min-width: 0;
     }
 
+    /* Opening a section can add a scrollbar; reserve its space */
+    html {
+      scrollbar-gutter: stable;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
@@ -48,10 +54,6 @@
       font-size: 15px;
       font-weight: 500;
       margin: 0;
-    }
-
-    h2 {
-      padding-top: 11px;
     }
 
     a {
@@ -122,55 +124,114 @@
       text-wrap: pretty;
     }
 
-    /* Sections and rows */
-    section {
-      display: grid;
-      grid-template-columns: 150px minmax(0, 1fr);
-      margin-bottom: 44px;
-    }
-
-    details,
-    .row {
-      border-bottom: 1px solid var(--line);
-    }
-
-    summary,
-    .row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto 14px;
-      gap: 16px;
-      padding: 11px 0;
-      align-items: baseline;
-    }
-
+    /* Sections */
     summary {
-      list-style: none;
       cursor: pointer;
-      transition: background .15s, box-shadow .15s;
     }
 
     summary::-webkit-details-marker {
       display: none;
     }
 
+    .sec > summary {
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 0;
+    }
+
+    /* Arrow: two sides of a rotated square */
+    .sec > summary::before {
+      content: "";
+      justify-self: center;
+      width: 4.5px;
+      height: 4.5px;
+      border: solid var(--dim);
+      border-width: 1.5px 1.5px 0 0;
+      transform: translateX(-1px) rotate(45deg);
+      transition: transform .18s;
+    }
+
+    .sec[open] > summary::before {
+      transform: translateY(-1px) rotate(135deg);
+    }
+
+    .sec > .entries {
+      margin: 2px 0 14px 5.5px;
+      padding-left: 16px;
+      border-left: 1px solid var(--line);
+    }
+
+    /* Entries */
+    .entries summary,
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto 14px;
+      gap: 2px 16px;
+      padding: 8px 0;
+      align-items: baseline;
+    }
+
+    .entries summary {
+      transition: background .15s, box-shadow .15s;
+    }
+
+    .entries summary::after {
+      grid-column: 3;
+      content: "+";
+      content: "+" / "";
+      color: var(--dim);
+      text-align: right;
+    }
+
+    .entries [open] > summary::after {
+      content: "–";
+      content: "–" / "";
+    }
+
+    /* Closer than the default ring, which the section would clip */
+    .entries summary:focus-visible {
+      outline-offset: 0;
+    }
+
+    /* The same gap whether entries are open or closed, so a clicked entry stays put */
+    .entries > * + * {
+      margin-top: 8px;
+    }
+
     /* Touchscreens would keep the highlight after a tap */
     @media (hover: hover) {
-      summary:hover {
+      .sec > summary:hover::before {
+        border-color: var(--ink);
+      }
+
+      .entries summary:hover {
         background: var(--hover);
         box-shadow: -10px 0 var(--hover), 10px 0 var(--hover);
       }
     }
 
-    summary::after {
-      grid-column: 3;
-      grid-row: 1;
-      content: "+";
-      color: var(--dim);
-      text-align: right;
+    /* Keep content margins inside the animated height, or they pop in at the end */
+    details::details-content {
+      display: flow-root;
     }
 
-    details[open] summary::after {
-      content: "–";
+    /* Smooth opening where the browser supports it, instant elsewhere */
+    @media (prefers-reduced-motion: no-preference) {
+      :root {
+        interpolate-size: allow-keywords;
+      }
+
+      details::details-content {
+        height: 0;
+        overflow-y: clip;
+        transition: height .22s ease, content-visibility .22s allow-discrete;
+      }
+
+      details[open]::details-content {
+        height: auto;
+      }
     }
 
     .sub,
@@ -187,19 +248,19 @@
       white-space: nowrap;
     }
 
-    details p {
+    .entries p {
       margin: 0;
-      padding: 0 0 12px;
-      max-width: 34em;
+      padding: 0 0 8px;
+      max-width: 40em;
       color: var(--dim);
       text-wrap: pretty;
     }
 
-    details p a {
+    .entries p a {
       color: var(--ink);
     }
 
-    details p:has(.gh) {
+    .entries p:has(.gh) {
       display: flex;
     }
 
@@ -214,11 +275,9 @@
     /* Technical skills */
     .skills p {
       display: grid;
-      grid-template-columns: 92px minmax(0, 1fr);
-      margin: 0;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--line);
-      color: var(--dim);
+      grid-template-columns: 92px 1fr;
+      max-width: none;
+      padding: 8px 0;
     }
 
     .skills b {
@@ -237,19 +296,22 @@
         margin-bottom: 48px;
       }
 
-      section {
-        display: block;
-        margin-bottom: 36px;
-      }
-
-      h2 {
-        padding: 0 0 4px;
-      }
-
-      time {
+      .entries time {
         grid-column: 1 / -1;
         grid-row: 2;
-        margin-top: -14px;
+      }
+    }
+
+    /* Print every section and entry, open or not */
+    @media print {
+      details::details-content {
+        content-visibility: visible;
+        height: auto;
+      }
+
+      summary::before,
+      summary::after {
+        visibility: hidden;
       }
     }
   </style>
@@ -259,7 +321,7 @@
     <header>
       <h1>Quan Do</h1>
       <nav>
-        <a class="icon" href="mailto:biquando@gmail.com" aria-label="biquando@gmail.com" title="biquando@gmail.com">
+        <a class="icon" href="mailto:biquando@gmail.com" target="_self" aria-label="biquando@gmail.com" title="biquando@gmail.com">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2 4h20a1 1 0 0 1 1 1v.9l-11 6.9L1 5.9V5a1 1 0 0 1 1-1zM1 8.1l11 6.9 11-6.9V19a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/>
           </svg>
@@ -283,51 +345,51 @@
         Researching quantum software stacks and quantum programming languages.
       </p>
 
-      <section>
-        <h2>Publications</h2>
-        <div>
+      <details class="sec" name="section">
+        <summary><h2>Publications</h2></summary>
+        <div class="entries">
           <details>
             <summary><span>A Survey of Quantum Programming Languages <span class="sub">ACM Computing Surveys (in review)</span></span></summary>
             <p>A survey of high-level, general-purpose, executable quantum programming languages. We define a classification framework based on programming model, expressiveness, and safety. We provide a testing framework, implementing two Hamiltonian-simulation algorithms and Shor’s algorithm in each language.</p>
             <p><a href="https://arxiv.org/abs/2606.26254">arxiv.org/abs/2606.26254</a></p>
           </details>
         </div>
-      </section>
+      </details>
 
-      <section>
-        <h2>Experience</h2>
-        <div>
+      <details class="sec" name="section">
+        <summary><h2>Experience</h2></summary>
+        <div class="entries">
           <details>
             <summary><span>Graduate Student Researcher <span class="sub">University of California, Los Angeles</span></span><time>Jan 2026 – Present</time></summary>
             <p>Researching quantum software stacks and quantum programming languages.</p>
           </details>
           <details>
             <summary><span>Teaching Assistant <span class="sub">University of California, Los Angeles</span></span><time>Sep 2024 – Present</time></summary>
-            <p>Taught upper-division computer science courses: Introductory Digital Design Laboratory (CS M152A) and Theory of Computing (CS 181).</p>
+            <p>Teaching upper-division computer science courses: Introductory Digital Design Laboratory (CS M152A) and Theory of Computing (CS 181).</p>
           </details>
           <details>
             <summary><span>Undergraduate Research Assistant <span class="sub">Concurrent Systems Laboratory @ UCLA</span></span><time>Jun 2023 – Jan 2024</time></summary>
             <p>Profiled the P4 behavioral model and developed methods of compiling P4 code directly into C++/x86 assembly.</p>
           </details>
           <details>
-            <summary><span>Software Engineering Intern <span class="sub">Microchip Technology Inc.</span></span><time>July 2021 – September 2021</time></summary>
+            <summary><span>Software Engineering Intern <span class="sub">Microchip Technology Inc.</span></span><time>Jul 2021 – Sep 2021</time></summary>
             <p>Developed a framework for quantizing, optimizing, and testing machine learning models to effectively run on custom analog hardware.</p>
           </details>
         </div>
-      </section>
+      </details>
 
-      <section>
-        <h2>Education</h2>
-        <div>
+      <details class="sec" name="section">
+        <summary><h2>Education</h2></summary>
+        <div class="entries">
           <div class="row"><span>PhD, Computer Science - advised by <a href="https://web.cs.ucla.edu/~palsberg/">Prof. Jens Palsberg</a> <span class="sub">University of California, Los Angeles</span></span><time>Jan 2026 – Present</time></div>
-          <div class="row"><span>M.S., Computer Science <span class="sub">University of California, Los Angeles</span></span><time>Sep 2024 – Dec 2025</time></div>
-          <div class="row"><span>B.S., Computer Science - math minor <span class="sub">University of California, Los Angeles</span></span><time>Sep 2020 – Jun 2024</time></div>
+          <div class="row"><span>MS, Computer Science <span class="sub">University of California, Los Angeles</span></span><time>Sep 2024 – Dec 2025</time></div>
+          <div class="row"><span>BS, Computer Science - math minor <span class="sub">University of California, Los Angeles</span></span><time>Sep 2020 – Jun 2024</time></div>
         </div>
-      </section>
+      </details>
 
-      <section>
-        <h2>Projects</h2>
-        <div>
+      <details class="sec" name="section">
+        <summary><h2>Projects</h2></summary>
+        <div class="entries">
           <details>
             <summary><span>jasp-to-qir <span class="sub">Compiles Qrisp programs to QIR via MLIR</span></span></summary>
             <p>MLIR lowering pipeline from the Qrisp quantum programming language to the quantum intermediate representation (QIR). Targeted towards Quantinuum quantum hardware backends.</p>
@@ -349,34 +411,31 @@
             <p><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><a href="https://github.com/biquando/qcc">github.com/biquando/qcc</a></p>
           </details>
         </div>
-      </section>
+      </details>
 
-      <section>
-        <h2>Awards</h2>
-        <div>
+      <details class="sec" name="section">
+        <summary><h2>Awards</h2></summary>
+        <div class="entries">
           <details>
             <summary><span>AWS Trainium Fellowship <span class="sub">Amazon Web Services</span></span><time>Fall 2025, Winter 2026</time></summary>
             <p>Awarded for work in quantum circuit simulation using AWS Trainium hardware. Part of the AWS Build on Trainium research program.</p>
           </details>
         </div>
-      </section>
-
-      <!-- <section> -->
-      <!--   <h2>Service</h2> -->
-      <!--   <div> -->
-      <!--     <div class="row"><span>Reviewer <span class="sub">IEEE Transactions on Computers</span></span><time>Sep 2026</time></div> -->
-      <!--   </div> -->
-      <!-- </section> -->
-      <!---->
-      <!-- <section class="skills"> -->
-      <!--   <h2>Technical Skills</h2> -->
-      <!--   <div> -->
-      <!--     <p><b>Languages:</b> <span>Python, C, C++, Rust, Java, Javascript, Verilog, Swift</span></p> -->
-      <!--     <p><b>Tools:</b> <span>Git, Linux, LaTeX, Docker, Claude Code, Codex</span></p> -->
-      <!--     <p><b>Fields:</b> <span>Quantum programming, Compilers, Programming languages, Computer architecture, Mathematics</span></p> -->
-      <!--   </div> -->
-      <!-- </section> -->
+      </details>
     </main>
   </div>
+  <script>
+    // Opening a section closes the one above it, which can pull the clicked title
+    // off the top of a small screen. Keep it in view until the .22s animation is over.
+    document.querySelectorAll('.sec > summary').forEach((title) => title.addEventListener('click', () => {
+      let end;
+      const follow = (now) => {
+        end ??= now + 300;
+        title.scrollIntoView({ block: 'nearest' });
+        if (now < end) requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
+    }));
+  </script>
 </body>
 </html>
