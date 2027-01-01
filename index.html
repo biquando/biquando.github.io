@@ -115,6 +115,90 @@
       color: var(--ink);
     }
 
+    /* Qubit: a Bloch sphere that is measured when clicked */
+    .name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      height: 24px;
+    }
+
+    .qubit {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin-left: -5px; /* Lines the sphere up with the text below */
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--dim);
+      cursor: pointer;
+      transition: color .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .qubit svg {
+      width: 22px;
+      height: 22px;
+      fill: transparent; /* Unlike none, this can fade */
+      stroke: currentColor;
+      stroke-linecap: round;
+    }
+
+    .qubit .equator {
+      opacity: .45;
+    }
+
+    .qubit svg .state {
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      transition: stroke .4s;
+    }
+
+    .qubit .tip {
+      fill: var(--ink);
+      stroke: none;
+    }
+
+    .qubit svg * {
+      transition: fill .4s, opacity .4s;
+    }
+
+    /* Solid while measured. It turns solid at once, then fades back. */
+    .qubit.measured svg * {
+      transition: none;
+    }
+
+    .qubit.measured .sphere {
+      fill: var(--ink);
+      stroke: var(--ink);
+    }
+
+    .qubit.measured .equator {
+      opacity: 0;
+    }
+
+    .qubit.measured svg .state {
+      stroke: var(--bg);
+      transition: none;
+    }
+
+    .qubit.measured .tip {
+      fill: var(--bg);
+    }
+
+    /* The result in words, for screen readers */
+    .outcome {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     .intro {
       font-size: 22px;
       line-height: 1.42;
@@ -202,6 +286,10 @@
 
     /* Touchscreens would keep the highlight after a tap */
     @media (hover: hover) {
+      .qubit:hover {
+        color: var(--ink);
+      }
+
       .sec > summary:hover::before {
         border-color: var(--ink);
       }
@@ -301,6 +389,11 @@
 
     /* Print every section and entry, open or not */
     @media print {
+      .qubit,
+      .outcome {
+        display: none;
+      }
+
       details::details-content {
         content-visibility: visible;
         grid-template-rows: auto;
@@ -316,7 +409,18 @@
 <body>
   <div class="page">
     <header>
-      <h1>Quan Do</h1>
+      <div class="name">
+        <button class="qubit" type="button" aria-label="Measure the qubit" title="Measure me">
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <circle class="sphere" r="10.5"/>
+            <ellipse class="equator" rx="10.5" ry="3.6"/>
+            <line class="state" x2="6.8" y2="-.5"/>
+            <circle class="tip" cx="6.8" cy="-.5" r="2"/>
+          </svg>
+        </button>
+        <h1>Quan Do</h1>
+        <span class="outcome" role="status"></span>
+      </div>
       <nav>
         <a class="icon" href="mailto:biquando@gmail.com" target="_self" aria-label="biquando@gmail.com" title="biquando@gmail.com">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -443,6 +547,56 @@
       };
       requestAnimationFrame(follow);
     }));
+
+    // The qubit drifts around its Bloch sphere until a click measures it. The outcome is
+    // random with P(0) = cos²(θ/2), so measuring again before it recovers repeats the result.
+    {
+      const qubit = document.querySelector('.qubit');
+      const line = qubit.querySelector('.state');
+      const tip = qubit.querySelector('.tip');
+      const outcome = document.querySelector('.outcome');
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      const LENGTH = 8.5; // The tip's edge reaches the sphere
+      const TILT = .35; // The view is from slightly above the equator
+      const HOLD = 500, RECOVER = 1400; // ms
+      const mix = (a, b, x) => {
+        x = Math.min(Math.max(x, 0), 1);
+        return a + (b - a) * x * x * (3 - 2 * x);
+      };
+      let theta, pole = 0, measured = -Infinity, frame;
+
+      const draw = (now) => {
+        const t = still.matches ? 0 : now / 1000;
+        const drift = 1.3 + .7 * Math.sin(t * .6);
+        const phi = t * .9 - .6;
+        const age = now - measured;
+        const collapsed = age < HOLD;
+
+        if (collapsed) theta = pole;
+        else theta = still.matches ? drift : mix(pole, drift, (age - HOLD) / RECOVER);
+
+        const x = LENGTH * Math.sin(theta) * Math.cos(phi);
+        const y = -LENGTH * (Math.cos(theta) * Math.cos(TILT) + Math.sin(theta) * Math.sin(phi) * Math.sin(TILT));
+        line.setAttribute('x2', x);
+        line.setAttribute('y2', y);
+        tip.setAttribute('cx', x);
+        tip.setAttribute('cy', y);
+        qubit.classList.toggle('measured', collapsed);
+
+        cancelAnimationFrame(frame);
+        if (collapsed || !still.matches) frame = requestAnimationFrame(draw);
+      };
+
+      qubit.addEventListener('click', () => {
+        const one = Math.random() >= Math.cos(theta / 2) ** 2;
+        pole = one ? Math.PI : 0;
+        measured = performance.now();
+        outcome.textContent = one ? 'Measured 1' : 'Measured 0';
+        draw(measured);
+      });
+      still.addEventListener('change', () => draw(performance.now()));
+      draw(performance.now());
+    }
   </script>
 </body>
 </html>
